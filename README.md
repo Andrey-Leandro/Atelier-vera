@@ -1,24 +1,21 @@
-# ATELIER VERA — Quiet Luxury Edition 1.0
+# ATELIER VERA 2.0 — atualização candidata
 
-Sistema de gestão e pré-atendimento para nail studio. React, TypeScript, CSS, GSAP/ScrollTrigger, Supabase/PostgreSQL, Netlify e dois manifests PWA.
+React, TypeScript, GSAP, Supabase e Netlify. Atualização cumulativa para a versão 1.0.1 com SQL 04 já instalado.
 
-## Atualizar a versão 0.2 existente (sem apagar dados)
-1. No Supabase, abra SQL Editor, nova consulta. Cole apenas `sql/04_upgrade_1_0.sql` e execute. Deve retornar Success. Não execute novamente 01_schema.sql, 02_admin.sql ou 03_seed_demo.sql. A migração acrescenta colunas, uma tabela privada, funções e políticas de fotos. Não exclui clientes, agendamentos nem contas. Faça backup dos dados existentes antes de alterar o banco; idealmente teste a migração em uma cópia.
-2. Extraia o ZIP e copie todo seu conteúdo para a raiz do repositório clonado Atelier-vera, preservando as pastas. Substitua arquivos com mesmo nome. Não apague `.git`, nem inclua arquivos de senhas ou `.env`. O index.html deve estar ao lado do package.json. Não publique dados pessoais ou chaves secretas.
-3. GitHub Desktop: Summary `ATELIER VERA 1.0 - Quiet Luxury Edition`, Commit to main, Push origin.
-4. Netlify: mantenha as variáveis VITE_SUPABASE_URL e VITE_SUPABASE_PUBLISHABLE_KEY, branch main, comando npm run build, publicação dist. Confira Published e o log de compilação. Se falhar, a publicação anterior permanece disponível; consulte o log antes de alterar o banco.
-5. Supabase Auth: Site URL https://atelier-vera-nails.netlify.app e redirect URL https://atelier-vera-nails.netlify.app/admin (já configuradas na conversa anterior). Mantenha o usuário administrativo existente. Use a senha nova, não a compartilhada anteriormente.
+## Publicação única
+1. Faça backup de dados importantes. Não execute os SQL 01–05 novamente.
+2. Extraia o ZIP e copie o conteúdo para a raiz do repositório (inclusive `.github`), preservando `.git` e sem publicar `.env` ou segredos.
+3. Antes de publicar, valide com `npm install` e `npm run build` localmente, ou faça commit/push na branch `validacao-2-0` e confira a aba Actions do GitHub. Confirme que a Netlify não publica essa branch nem cria previews antes de enviar.
+4. Execute SOMENTE `sql/06_upgrade_2_0_completo.sql` no Supabase; exige SQL 04 já aplicado. Mantém usuários, registros e catálogo já preenchido. Belle, Mesa 01 e jornada existente são reaproveitados.
+5. Após validação, envie a atualização para `main` para publicar na Netlify. As variáveis de ambiente existentes permanecem.
 
-## Primeiro uso
-- Acesse /admin e entre. Em Serviços, cadastre e ative ao menos um serviço real, com valor e duração. Em Equipe / mesas, cadastre uma profissional e, se necessário, uma mesa. Em Configurações, registre o horário de trabalho.
-- Gere um link na tela de Solicitações, copie ou compartilhe pelo WhatsApp. Preencha como uma cliente fictícia em uma janela privada. Confira a solicitação pendente, aprove escolhendo profissional e horário e verifique a agenda. Teste uma segunda reserva sobreposta e confirme que o banco a rejeita. Teste reutilizar o link (deve ser rejeitado). Links valem 72h e são de uso único.
-- Cadastre somente fotos autorizadas para publicação no Lookbook: o bucket é público. Desativar uma foto oculta do catálogo, mas não torna sua URL privada. As fotos iniciais são recortes ilustrativos das referências de design enviadas pelo usuário; substitua pelas fotos oficiais antes de comercializar.
-- Em Caixa, registre pagamentos manuais; o sistema não realiza Pix, cobrança bancária nem emissão fiscal. A taxa de ocupação é estimada pela jornada registrada, sem descontar bloqueios, e a leitura inicial tem limite de 1000 registros por tabela.
-- /cliente: para testar histórico, crie uma conta confirmada em Authentication > Users no Supabase, separada da conta administrativa, verifique a identidade da cliente e vincule por e-mail no painel Clientes / fichas. A cliente vê somente seus próprios atendimentos. Não há cadastro aberto no site. Teste uma conta sem autorização no /admin.
-- PWA: abra /admin ou /cliente diretamente no navegador, use Instalar app / Adicionar à tela inicial. No iPhone, Safari > Compartilhar > Adicionar à Tela de Início. Requer conexão para consultas e gravações, não guarda fichas offline.
+## Verificação funcional
+- `/agendar`: escolha um serviço e horário disponível, informe nome e telefone fictícios, envie e acompanhe a solicitação pelo link privado.
+- `/admin`: confira o pedido, aprove com Belle e Mesa 01, confirme pelo WhatsApp (envio manual). Confira o horário na agenda e teste sobreposição.
+- `/solicitar#TOKEN`: gere um novo link no admin, abra em janela privada e teste envio único.
+- `/cliente`: histórico com conta vinculada; login e recuperação; instalação PWA.
+- Teste estoque, despesas, relatórios/impressão PDF pelo navegador, agenda diária/semanal/mensal, tema e leitura ampliada.
+- Antes de utilizar dados reais: teste RLS via API com usuário comum e anônimo, proteção contra abuso (limites básicos não substituem CAPTCHA), conflitos concorrentes, privacidade e backup. Revise preços fictícios e jornada.
 
-## Validação e limites
-A entrega é uma implementação inicial da versão 1.0, não homologada em produção. O ambiente de geração não conseguiu baixar dependências npm; a compilação completa e os testes no Supabase/Netlify devem ser realizados após a atualização. A ficha privada oferece notas de atendimento, sem diagnóstico. Antes de armazenar informações de saúde ou dados reais, defina bases legais, avisos de privacidade, retenção, acessos, backup e teste RLS com contas de diferentes perfis. O formulário público não coleta informações clínicas. Não inclui upload privado de fotos de referência, lembretes automáticos, notificações push nem cobrança integrada. A gestão é de um único atelier. A recuperação de senha deve ser testada novamente na versão 1.0.
-
-## Rotas
-`/` site editorial; `/admin` gestão; `/solicitar#TOKEN` formulário; `/cliente` histórico da cliente. As variáveis VITE são públicas no navegador, nunca coloque uma chave service_role ou sb_secret nelas.
+## Limitações desta entrega
+Checagem sintática local de TypeScript, JS e integridade do pacote, não compilação completa: rede de dependências indisponível. Fotografias Pexels externas com fallback; não foi possível baixar nem verificar o carregamento. Não são trabalhos próprios. Confira no navegador antes de divulgar. Ver docs/FOTOGRAFIA.md. Não há envio automático de WhatsApp, pagamento integrado nem push em segundo plano. Requer internet. Não homologado com o banco real.
