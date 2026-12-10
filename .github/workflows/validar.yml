@@ -2,7 +2,7 @@ name: Validar Atelier Vera
 on:
   workflow_dispatch:
   push:
-    branches: [validacao-2-0]
+    branches: [validacao-2-0, validacao-2-1]
   pull_request:
     branches: [main]
 permissions:
