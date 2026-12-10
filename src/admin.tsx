@@ -19,7 +19,7 @@ export function Admin(){
  useEffect(()=>{void reload()},[]);
  useEffect(()=>{localStorage.setItem('vera-large',large?'1':'0')},[large]);
  function go(t:string){setTab(t);setSearch('');setNavOpen(false);window.scrollTo({top:0,behavior:'instant'})}
- async function mutate(work:()=>Promise<unknown>,message='Alteração salva.'){if(busy)return;setBusy(true);try{await work();await reload();setMsg(message)}catch(e){setMsg(errText(e))}finally{setBusy(false)}}
+ async function mutate(work:()=>PromiseLike<unknown>,message='Alteração salva.'){if(busy)return;setBusy(true);try{await work();await reload();setMsg(message)}catch(e){setMsg(errText(e))}finally{setBusy(false)}}
  async function save(t:string,record:Row,id?:string){check(await (id?db.from(t).update(record).eq('id',id):db.from(t).insert(record)));setModal(null);await reload();setMsg('Alteração salva.')}
  async function createLink(){if(busy)return;setBusy(true);try{const token=check(await db.rpc('criar_link'));setLink(location.origin+'/solicitar#'+token);await reload();setMsg('Link criado. Válido por 72 horas e um único envio.')}catch(e){setMsg(errText(e))}finally{setBusy(false)}}
  const term=search.toLowerCase().trim();const filtered=(rs:Row[],fn:(r:Row)=>string)=>rs.filter(r=>fn(r).toLowerCase().includes(term));
